@@ -49,7 +49,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = if (signingPassword != null) signingConfigs.getByName("tinywins") else signingConfigs.getByName("debug")
         }
     }
