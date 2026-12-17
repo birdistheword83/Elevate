@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Lokale Konfiguration (SDK-Pfad, Signierschlüssel)
+local.properties
+*.jks
+*.keystore
+keystore.properties
+
+# Build-Ausgaben
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output-metadata.json
+
+# Logs und Betriebssystem
+*.log
+.DS_Store
+Thumbs.db
+signing/keystore.properties
