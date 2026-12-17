@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.ui
+package ch.kevin.elevate.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -39,10 +39,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ch.kevin.tinywins.data.AppData
-import ch.kevin.tinywins.data.DayState
-import ch.kevin.tinywins.data.Logic
-import ch.kevin.tinywins.data.WeekReview
+import ch.kevin.elevate.data.AppData
+import ch.kevin.elevate.data.DayState
+import ch.kevin.elevate.data.Logic
+import ch.kevin.elevate.data.WeekReview
 
 @Composable
 fun WeekScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
@@ -92,10 +92,10 @@ fun WeekScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
             }
             Text(
                 when (ampel) {
-                    ch.kevin.tinywins.data.Ampel.GREEN -> "🟢 Weiter so. Läuft eine Gewohnheit 3–4 Wochen stabil, darfst du sie leicht steigern."
-                    ch.kevin.tinywins.data.Ampel.YELLOW -> "🟡 Mach die Gewohnheit kleiner oder verbessere den Auslöser."
-                    ch.kevin.tinywins.data.Ampel.RED -> "🔴 Neu aufsetzen: Woran lag es? Vergessen, keine Lust, zu aufwendig oder keine Belohnung?"
-                    ch.kevin.tinywins.data.Ampel.NONE -> "Noch keine Daten in dieser Woche."
+                    ch.kevin.elevate.data.Ampel.GREEN -> "🟢 Weiter so. Läuft eine Gewohnheit 3–4 Wochen stabil, darfst du sie leicht steigern."
+                    ch.kevin.elevate.data.Ampel.YELLOW -> "🟡 Mach die Gewohnheit kleiner oder verbessere den Auslöser."
+                    ch.kevin.elevate.data.Ampel.RED -> "🔴 Neu aufsetzen: Woran lag es? Vergessen, keine Lust, zu aufwendig oder keine Belohnung?"
+                    ch.kevin.elevate.data.Ampel.NONE -> "Noch keine Daten in dieser Woche."
                 },
                 fontSize = 13.sp,
             )
@@ -133,7 +133,7 @@ fun WeekScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
                     Text("${s.habit.emoji} ${s.habit.name}", Modifier.weight(1f), fontSize = 14.sp, maxLines = 1)
                     Text("${s.successes}/${s.chances}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(8.dp))
-                    QuoteBar(s.quote ?: 0f, if (s.habit.type == ch.kevin.tinywins.data.HabitType.BUILD) BuildBlue else AvoidOrange)
+                    QuoteBar(s.quote ?: 0f, if (s.habit.type == ch.kevin.elevate.data.HabitType.BUILD) BuildBlue else AvoidOrange)
                 }
             }
         }
@@ -153,7 +153,7 @@ fun QuoteBar(q: Float, color: Color) {
 }
 
 @Composable
-private fun WeekBars(days: List<ch.kevin.tinywins.data.DaySummary>) {
+private fun WeekBars(days: List<ch.kevin.elevate.data.DaySummary>) {
     val maxAbs = (days.maxOfOrNull { maxOf(it.done, it.relapses) } ?: 1).coerceAtLeast(1)
     val grey = Color.Gray
     val axis = MaterialTheme.colorScheme.outlineVariant

@@ -1,4 +1,4 @@
-package ch.kevin.tinywins
+package ch.kevin.elevate
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -20,7 +20,7 @@ class SmokeTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
     @Test fun clickThroughAllScreens() {
-        rule.onNodeWithText("Willkommen bei TinyWins").assertIsDisplayed()
+        rule.onNodeWithText("Willkommen bei Elevate").assertIsDisplayed()
         rule.onNodeWithText("Beispiel-Gewohnheiten laden").performClick()
         rule.onNodeWithText("1 Seite lesen").performClick()           // abhaken
         rule.onAllNodesWithText("Rückfall").onFirst().performClick()   // Rückfall melden

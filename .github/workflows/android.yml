@@ -42,12 +42,12 @@ jobs:
           path: app/build/reports/tests/
           if-no-files-found: ignore
 
-      # APK als «TinyWins-<versionName>-build<Laufnummer>.apk», ohne ZIP (archive: false)
+      # APK als «Elevate-<versionName>-build<Laufnummer>.apk», ohne ZIP (archive: false)
       - name: Rename APK
         id: apk
         run: |
           VERSION=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
-          NAME="TinyWins-${VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          NAME="Elevate-${VERSION}-build${GITHUB_RUN_NUMBER}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$NAME"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "APK: $NAME" >> "$GITHUB_STEP_SUMMARY"

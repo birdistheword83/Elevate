@@ -22,13 +22,13 @@ val buildNumber: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
     }.getProperty("build")?.toIntOrNull() ?: 1
 
 android {
-    namespace = "ch.kevin.tinywins"
+    namespace = "ch.kevin.elevate"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "ch.kevin.tinywins"
+        applicationId = "ch.kevin.elevate"
         minSdk = 29
         targetSdk = 37
         versionCode = buildNumber
@@ -37,11 +37,11 @@ android {
 
     signingConfigs {
         if (signingPassword != null) {
-            create("tinywins") {
-                storeFile = rootProject.file("signing/tinywins-release.p12")
+            create("elevate") {
+                storeFile = rootProject.file("signing/elevate-release.p12")
                 storeType = "pkcs12"
                 storePassword = signingPassword
-                keyAlias = "tinywins"
+                keyAlias = "elevate"
                 keyPassword = signingPassword
             }
         }
@@ -52,7 +52,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = if (signingPassword != null) signingConfigs.getByName("tinywins") else signingConfigs.getByName("debug")
+            signingConfig = if (signingPassword != null) signingConfigs.getByName("elevate") else signingConfigs.getByName("debug")
         }
     }
 

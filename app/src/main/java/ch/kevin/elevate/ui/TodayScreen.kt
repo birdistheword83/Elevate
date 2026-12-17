@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.ui
+package ch.kevin.elevate.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -45,11 +45,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ch.kevin.tinywins.data.AppData
-import ch.kevin.tinywins.data.AvoidStatus
-import ch.kevin.tinywins.data.Habit
-import ch.kevin.tinywins.data.HabitType
-import ch.kevin.tinywins.data.Logic
+import ch.kevin.elevate.data.AppData
+import ch.kevin.elevate.data.AvoidStatus
+import ch.kevin.elevate.data.Habit
+import ch.kevin.elevate.data.HabitType
+import ch.kevin.elevate.data.Logic
 
 @Composable
 fun TodayScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
@@ -94,7 +94,7 @@ fun TodayScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
 
         if (data.activeHabits.isEmpty()) {
             item {
-                SectionCard(title = "Willkommen bei TinyWins") {
+                SectionCard(title = "Willkommen bei Elevate") {
                     Text("Kleine Gewohnheiten, jeden Tag 1 % besser. Lege deine erste Gewohnheit an oder starte mit Beispielen.")
                     Button(onClick = { vm.tab = 4; vm.newHabit(HabitType.BUILD) }) { Text("Gewohnheit anlegen") }
                     OutlinedButton(onClick = vm::addStarters) { Text("Beispiel-Gewohnheiten laden") }

@@ -1,6 +1,6 @@
-package ch.kevin.tinywins
+package ch.kevin.elevate
 
-import ch.kevin.tinywins.data.*
+import ch.kevin.elevate.data.*
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate

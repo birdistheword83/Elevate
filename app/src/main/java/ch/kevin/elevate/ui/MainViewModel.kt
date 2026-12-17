@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.ui
+package ch.kevin.elevate.ui
 
 import android.app.Application
 import android.net.Uri
@@ -6,14 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
-import ch.kevin.tinywins.data.AppData
-import ch.kevin.tinywins.data.Habit
-import ch.kevin.tinywins.data.JsonCodec
-import ch.kevin.tinywins.data.Logic
-import ch.kevin.tinywins.data.Repository
-import ch.kevin.tinywins.data.Settings
-import ch.kevin.tinywins.data.WeekReview
-import ch.kevin.tinywins.notify.Reminders
+import ch.kevin.elevate.data.AppData
+import ch.kevin.elevate.data.Habit
+import ch.kevin.elevate.data.JsonCodec
+import ch.kevin.elevate.data.Logic
+import ch.kevin.elevate.data.Repository
+import ch.kevin.elevate.data.Settings
+import ch.kevin.elevate.data.WeekReview
+import ch.kevin.elevate.notify.Reminders
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
@@ -51,8 +51,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openDay(date: LocalDate) { selectedDate = date; tab = 0 }
 
-    fun newHabit(type: ch.kevin.tinywins.data.HabitType) {
-        editing = Habit(id = UUID.randomUUID().toString(), name = "", emoji = if (type == ch.kevin.tinywins.data.HabitType.BUILD) "⭐" else "🚫", type = type, created = today)
+    fun newHabit(type: ch.kevin.elevate.data.HabitType) {
+        editing = Habit(id = UUID.randomUUID().toString(), name = "", emoji = if (type == ch.kevin.elevate.data.HabitType.BUILD) "⭐" else "🚫", type = type, created = today)
     }
 
     fun saveHabit(h: Habit) { upd { Logic.upsertHabit(it, h) }; editing = null }

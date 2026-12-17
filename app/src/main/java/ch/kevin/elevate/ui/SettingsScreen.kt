@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.ui
+package ch.kevin.elevate.ui
 
 import android.app.TimePickerDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,9 +31,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ch.kevin.tinywins.BuildConfig
-import ch.kevin.tinywins.data.AppData
-import ch.kevin.tinywins.data.ThemeMode
+import ch.kevin.elevate.BuildConfig
+import ch.kevin.elevate.data.AppData
+import ch.kevin.elevate.data.ThemeMode
 import java.time.LocalDate
 
 @Composable
@@ -89,7 +89,7 @@ fun SettingsScreen(vm: MainViewModel, data: AppData) {
                 "Deine Daten bleiben bei Updates erhalten. Für einen Handywechsel oder zur Sicherheit kannst du sie als Datei speichern und wieder laden.",
                 fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = { exportLauncher.launch("TinyWins-Sicherung-${LocalDate.now()}.json") }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { exportLauncher.launch("Elevate-Sicherung-${LocalDate.now()}.json") }, modifier = Modifier.fillMaxWidth()) {
                 Text("Sicherung speichern")
             }
             OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
@@ -98,7 +98,7 @@ fun SettingsScreen(vm: MainViewModel, data: AppData) {
         }
 
         Text(
-            "TinyWins ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+            "Elevate ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

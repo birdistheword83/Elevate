@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.data
+package ch.kevin.elevate.data
 
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,8 +11,8 @@ import java.io.File
  * Daten liegen als JSON im App-Speicher und bleiben bei Updates erhalten.
  */
 class Repository private constructor(context: Context) {
-    private val file = File(context.filesDir, "tinywins.json")
-    private val backup = File(context.filesDir, "tinywins.bak.json")
+    private val file = File(context.filesDir, "elevate.json")
+    private val backup = File(context.filesDir, "elevate.bak.json")
     private val _data = MutableStateFlow(load())
     val data: StateFlow<AppData> = _data.asStateFlow()
 
@@ -38,7 +38,7 @@ class Repository private constructor(context: Context) {
     }
 
     private fun save(d: AppData) {
-        val tmp = File(file.parentFile, "tinywins.tmp")
+        val tmp = File(file.parentFile, "elevate.tmp")
         tmp.writeText(JsonCodec.encode(d))
         if (file.exists()) file.copyTo(backup, overwrite = true)
         if (!tmp.renameTo(file)) {

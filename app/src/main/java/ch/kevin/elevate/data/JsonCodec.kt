@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.data
+package ch.kevin.elevate.data
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -11,7 +11,7 @@ object JsonCodec {
     fun encode(d: AppData): String {
         val root = JSONObject()
         root.put("format", FORMAT)
-        root.put("app", "TinyWins")
+        root.put("app", "Elevate")
         root.put("habits", JSONArray().apply {
             d.habits.forEach { h ->
                 put(JSONObject().apply {
@@ -51,7 +51,7 @@ object JsonCodec {
 
     fun decode(text: String): AppData {
         val root = JSONObject(text)
-        require(root.optString("app", "TinyWins") == "TinyWins") { "Keine TinyWins-Datei" }
+        require(root.optString("app", "Elevate") in setOf("Elevate", "TinyWins")) { "Keine Elevate-Datei" }  // TinyWins = früherer Name
         val habits = root.optJSONArray("habits")?.let { arr ->
             (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)

@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.notify
+package ch.kevin.elevate.notify
 
 import android.Manifest
 import android.app.AlarmManager
@@ -13,11 +13,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import ch.kevin.tinywins.MainActivity
-import ch.kevin.tinywins.R
-import ch.kevin.tinywins.data.HabitType
-import ch.kevin.tinywins.data.Logic
-import ch.kevin.tinywins.data.Repository
+import ch.kevin.elevate.MainActivity
+import ch.kevin.elevate.R
+import ch.kevin.elevate.data.HabitType
+import ch.kevin.elevate.data.Logic
+import ch.kevin.elevate.data.Repository
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -27,10 +27,10 @@ import java.time.temporal.TemporalAdjusters
 
 /** Abend-Check (täglich) und Wochenbericht (Sonntag 18 Uhr). Inexakte Alarme genügen, keine Sonderrechte nötig. */
 object Reminders {
-    private const val CHANNEL = "tinywins_reminders"
-    const val ACTION_EVENING = "ch.kevin.tinywins.EVENING"
-    const val ACTION_WEEKLY = "ch.kevin.tinywins.WEEKLY"
-    const val ACTION_CLOSE_DAY = "ch.kevin.tinywins.CLOSE_DAY"
+    private const val CHANNEL = "elevate_reminders"
+    const val ACTION_EVENING = "ch.kevin.elevate.EVENING"
+    const val ACTION_WEEKLY = "ch.kevin.elevate.WEEKLY"
+    const val ACTION_CLOSE_DAY = "ch.kevin.elevate.CLOSE_DAY"
     const val EXTRA_TAB = "tab"
     private const val ID_EVENING = 1
     private const val ID_WEEKLY = 2

@@ -1,4 +1,4 @@
-package ch.kevin.tinywins
+package ch.kevin.elevate
 
 import android.Manifest
 import android.content.Intent
@@ -30,16 +30,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ch.kevin.tinywins.notify.Reminders
-import ch.kevin.tinywins.ui.CalendarScreen
-import ch.kevin.tinywins.ui.HabitEditor
-import ch.kevin.tinywins.ui.HabitsScreen
-import ch.kevin.tinywins.ui.MainViewModel
-import ch.kevin.tinywins.ui.SettingsScreen
-import ch.kevin.tinywins.ui.StatsScreen
-import ch.kevin.tinywins.ui.TinyWinsTheme
-import ch.kevin.tinywins.ui.TodayScreen
-import ch.kevin.tinywins.ui.WeekScreen
+import ch.kevin.elevate.notify.Reminders
+import ch.kevin.elevate.ui.CalendarScreen
+import ch.kevin.elevate.ui.HabitEditor
+import ch.kevin.elevate.ui.HabitsScreen
+import ch.kevin.elevate.ui.MainViewModel
+import ch.kevin.elevate.ui.SettingsScreen
+import ch.kevin.elevate.ui.StatsScreen
+import ch.kevin.elevate.ui.ElevateTheme
+import ch.kevin.elevate.ui.TodayScreen
+import ch.kevin.elevate.ui.WeekScreen
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
@@ -51,7 +51,7 @@ class MainActivity : ComponentActivity() {
         Reminders.reschedule(this)
         setContent {
             val data by vm.data.collectAsStateWithLifecycle()
-            TinyWinsTheme(data.settings.theme) {
+            ElevateTheme(data.settings.theme) {
                 val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
                 LaunchedEffect(Unit) {
                     if (Build.VERSION.SDK_INT >= 33 && !data.settings.askedNotificationPermission) {

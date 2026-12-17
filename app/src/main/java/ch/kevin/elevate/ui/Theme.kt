@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.ui
+package ch.kevin.elevate.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ch.kevin.tinywins.data.Ampel
-import ch.kevin.tinywins.data.ThemeMode
+import ch.kevin.elevate.data.Ampel
+import ch.kevin.elevate.data.ThemeMode
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -52,7 +52,7 @@ fun dateShort(d: LocalDate): String = d.format(DateTimeFormatter.ofPattern("d.M.
 fun pct(q: Float?) = if (q == null) "–" else "${Math.round(q * 100)} %"
 
 @Composable
-fun TinyWinsTheme(mode: ThemeMode, content: @Composable () -> Unit) {
+fun ElevateTheme(mode: ThemeMode, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false

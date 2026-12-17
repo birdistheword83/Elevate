@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.data
+package ch.kevin.elevate.data
 
 import java.time.DayOfWeek
 import java.time.LocalDate

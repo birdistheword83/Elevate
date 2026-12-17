@@ -1,4 +1,4 @@
-package ch.kevin.tinywins.ui
+package ch.kevin.elevate.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -49,9 +49,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ch.kevin.tinywins.data.AppData
-import ch.kevin.tinywins.data.Habit
-import ch.kevin.tinywins.data.HabitType
+import ch.kevin.elevate.data.AppData
+import ch.kevin.elevate.data.Habit
+import ch.kevin.elevate.data.HabitType
 import java.time.DayOfWeek
 
 @Composable
