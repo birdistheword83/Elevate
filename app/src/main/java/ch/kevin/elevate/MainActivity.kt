@@ -65,7 +65,11 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val editing = vm.editing
-                when {
+                // Surface setzt Hintergrund und Schriftfarbe (sonst bleibt Text ausserhalb des Scaffolds schwarz)
+                androidx.compose.material3.Surface(
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.background,
+                    contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
+                ) { when {
                     editing != null -> {
                         BackHandler { vm.editing = null }
                         HabitEditor(vm, editing)
@@ -105,7 +109,7 @@ class MainActivity : ComponentActivity() {
                             else -> HabitsScreen(vm, data, m)
                         }
                     }
-                }
+                } }
             }
         }
     }
