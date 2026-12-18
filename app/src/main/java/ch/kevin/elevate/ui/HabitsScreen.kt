@@ -1,6 +1,12 @@
 package ch.kevin.elevate.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -142,6 +148,8 @@ private val EMOJIS = listOf(
 fun HabitEditor(vm: MainViewModel, original: Habit) {
     var h by remember(original.id) { mutableStateOf(original) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var showEmojis by remember { mutableStateOf(false) }
+    var showHelp by remember { mutableStateOf(false) }
     val isNew = vm.data.value.habits.none { it.id == original.id }
 
     Column(
@@ -163,33 +171,52 @@ fun HabitEditor(vm: MainViewModel, original: Habit) {
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(h.emoji, fontSize = 34.sp)
+            // Symbol antippen öffnet die Auswahl
+            Box(
+                Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable { showEmojis = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(h.emoji, fontSize = 30.sp)
+                Text("▾", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 1.dp))
+            }
             Spacer(Modifier.width(12.dp))
             OutlinedTextField(h.name, { h = h.copy(name = it) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.weight(1f))
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            EMOJIS.forEach { e ->
-                Text(e, fontSize = 24.sp, modifier = Modifier.clickable { h = h.copy(emoji = e) }.padding(4.dp))
-            }
-        }
 
         Text("Wochentage", fontWeight = FontWeight.SemiBold)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DayOfWeek.entries.forEach { d ->
                 val on = d.value in h.days
-                FilterChip(
-                    selected = on,
-                    onClick = {
-                        val nd = if (on) h.days - d.value else h.days + d.value
-                        if (nd.isNotEmpty()) h = h.copy(days = nd)
-                    },
-                    label = { Text(dayShort(d).take(2)) },
-                    modifier = Modifier.weight(1f),
-                )
+                Box(
+                    Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp))
+                        .background(if (on) AmpelGreen else MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable {
+                            val nd = if (on) h.days - d.value else h.days + d.value
+                            if (nd.isNotEmpty()) h = h.copy(days = nd)
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        dayShort(d).take(2), maxLines = 1, softWrap = false, fontSize = 14.sp,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
+        Text("Grün = aktiv. Mindestens ein Tag bleibt aktiv.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        Text("Bauplan (die 4 Gesetze)", fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Bauplan (die 4 Gesetze)", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Box(
+                Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable { showHelp = true },
+                contentAlignment = Alignment.Center,
+            ) { Text("?", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) }
+        }
         val build = h.type == HabitType.BUILD
         OutlinedTextField(h.identity, { h = h.copy(identity = it) }, modifier = Modifier.fillMaxWidth(),
             label = { Text("Identität: Ich bin jemand, der …") })
@@ -219,6 +246,44 @@ fun HabitEditor(vm: MainViewModel, original: Habit) {
         Spacer(Modifier.height(24.dp))
     }
 
+    if (showEmojis) AlertDialog(
+        onDismissRequest = { showEmojis = false },
+        title = { Text("Symbol wählen") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                EMOJIS.chunked(6).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        row.forEach { e ->
+                            Box(
+                                Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
+                                    .background(if (e == h.emoji) BuildBlue.copy(alpha = 0.18f) else Color.Transparent)
+                                    .clickable { h = h.copy(emoji = e); showEmojis = false },
+                                contentAlignment = Alignment.Center,
+                            ) { Text(e, fontSize = 26.sp) }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { showEmojis = false }) { Text("Schliessen") } },
+    )
+
+    if (showHelp) AlertDialog(
+        onDismissRequest = { showHelp = false },
+        title = { Text("Der Bauplan") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Nach James Clear wirkt eine Gewohnheit, wenn sie die 4 Gesetze erfüllt. Alle Felder sind freiwillig; schon ein bis zwei helfen.", fontSize = 14.sp)
+                HelpItem("Identität", "Wer willst du sein? «Ich bin jemand, der sich täglich bewegt.» Jedes Erledigen ist eine Stimme dafür.")
+                HelpItem("1. Offensichtlich", "Fester Auslöser: «Nach dem Morgenkaffee gehe ich ins Gym.» Beim Vermeiden: Auslöser unsichtbar machen.")
+                HelpItem("2. Attraktiv", "Mit etwas Angenehmem verbinden, z.B. Lieblingspodcast nur im Gym. Beim Vermeiden: bewusst machen, was es kostet.")
+                HelpItem("3. Einfach", "2-Minuten-Version: «Sporttasche packen» statt «90 Min trainieren». Beim Vermeiden: Hürden einbauen.")
+                HelpItem("4. Befriedigend", "Sofortige kleine Belohnung, z.B. das Häkchen oder ein Smoothie. Beim Vermeiden: spürbare Konsequenz oder Rechenschaftspartner.")
+            }
+        },
+        confirmButton = { TextButton(onClick = { showHelp = false }) { Text("Verstanden") } },
+    )
+
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text("«${h.name}» löschen?") },
@@ -228,3 +293,11 @@ fun HabitEditor(vm: MainViewModel, original: Habit) {
     )
 }
 
+
+@Composable
+private fun HelpItem(title: String, text: String) {
+    Column {
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(text, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

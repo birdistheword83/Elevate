@@ -35,6 +35,8 @@ class SmokeTest {
         rule.onNodeWithText("Gewohnh.").performClick()
         rule.onNodeWithText("Glas Wasser").performClick()              // Editor
         rule.onNodeWithText("Gewohnheit bearbeiten").assertIsDisplayed()
+        rule.onNodeWithText("?").performClick()
+        rule.onNodeWithText("Verstanden").performClick()
         rule.onNodeWithText("Speichern").performClick()
         rule.onNodeWithContentDescription("Einstellungen").performClick()
         rule.onNodeWithText("Sicherung speichern").assertExists()

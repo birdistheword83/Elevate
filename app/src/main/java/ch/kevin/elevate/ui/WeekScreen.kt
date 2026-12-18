@@ -125,17 +125,23 @@ fun WeekScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
         SectionCard(title = "Tagesbilanz") { WeekBars(w.days) }
 
         SectionCard(title = "Gewohnheiten") {
-            w.top?.let { Text("🏆 Top: ${it.habit.emoji} ${it.habit.name} (${pct(it.quote)})", fontSize = 14.sp) }
-            w.worry?.let { Text("🩹 Sorgenkind: ${it.habit.emoji} ${it.habit.name} (${pct(it.quote)})", fontSize = 14.sp) }
-            Spacer(Modifier.height(4.dp))
-            w.perHabit.filter { it.chances > 0 }.forEach { s ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${s.habit.emoji} ${s.habit.name}", Modifier.weight(1f), fontSize = 14.sp, maxLines = 1)
-                    Text("${s.successes}/${s.chances}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(8.dp))
-                    QuoteBar(s.quote ?: 0f, if (s.habit.type == ch.kevin.elevate.data.HabitType.BUILD) BuildBlue else AvoidOrange)
+            val mature = w.perHabit.filter { Logic.isMature(it.habit, today) }
+            val young = data.activeHabits.filter { !Logic.isMature(it, today) }
+            if (mature.isNotEmpty()) {
+                Logic.top(mature)?.let { Text("🏆 Top: ${it.habit.emoji} ${it.habit.name} (${pct(it.quote)})", fontSize = 14.sp) }
+                Logic.worry(mature)?.let { Text("🩹 Sorgenkind: ${it.habit.emoji} ${it.habit.name} (${pct(it.quote)})", fontSize = 14.sp) }
+                Spacer(Modifier.height(4.dp))
+                mature.filter { it.chances > 0 }.forEach { s ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("${s.habit.emoji} ${s.habit.name}", Modifier.weight(1f), fontSize = 14.sp, maxLines = 1)
+                        Text("${s.successes}/${s.chances}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(8.dp))
+                        QuoteBar(s.quote ?: 0f, if (s.habit.type == ch.kevin.elevate.data.HabitType.BUILD) BuildBlue else AvoidOrange)
+                    }
                 }
+                Text("Erfolge / Gelegenheiten diese Woche, Balken = Quote", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (young.isNotEmpty()) YoungHabitsInfo(young, today)
         }
 
         ReviewCard(data.reviews[monday] ?: WeekReview(), monday.toString()) { vm.saveReview(monday, it); vm.message = "Review gespeichert" }
@@ -207,5 +213,21 @@ private fun ReviewCard(review: WeekReview, key: String, onSave: (WeekReview) -> 
         OutlinedTextField(bad, { bad = it }, label = { Text("Was hat gestört? Wo habe ich ausgesetzt?") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(change, { change = it }, label = { Text("Was passe ich nächste Woche an?") }, modifier = Modifier.fillMaxWidth())
         Button(onClick = { onSave(WeekReview(good, bad, change)) }, modifier = Modifier.fillMaxWidth()) { Text("Review speichern") }
+    }
+}
+
+/** Hinweis für Gewohnheiten, die noch keine 7 Tage laufen. */
+@Composable
+fun YoungHabitsInfo(young: List<ch.kevin.elevate.data.Habit>, today: java.time.LocalDate) {
+    Text(
+        "ℹ Gewohnheiten werden erst nach ${Logic.MIN_DAYS} Tagen ausgewertet, damit ein einzelner Tag nicht das Bild verzerrt.",
+        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    young.forEach { h ->
+        val n = Logic.daysUntilMature(h, today)
+        Text(
+            "${h.emoji} ${h.name}: noch $n Tag" + (if (n == 1L) "" else "e"),
+            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

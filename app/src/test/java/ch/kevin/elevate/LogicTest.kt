@@ -68,4 +68,22 @@ class LogicTest {
         assertTrue(d.day(mon).done.isEmpty())
         assertEquals(1, d.habits.size)
     }
+
+    @Test fun habitsAreAnalysedAfterSevenDays() {
+        assertFalse(Logic.isMature(read, mon.plusDays(5)))
+        assertEquals(1L, Logic.daysUntilMature(read, mon.plusDays(5)))
+        assertTrue(Logic.isMature(read, mon.plusDays(6)))
+    }
+
+    @Test fun topAndWorryNeverSameHabit() {
+        val only = listOf(HabitScore(phone, 1, 0))
+        assertNull(Logic.top(only))
+        assertEquals("p", Logic.worry(only)?.habit?.id)
+        val two = listOf(HabitScore(read, 2, 2), HabitScore(phone, 2, 1))
+        assertEquals("r", Logic.top(two)?.habit?.id)
+        assertEquals("p", Logic.worry(two)?.habit?.id)
+        val single = listOf(HabitScore(read, 2, 1))
+        assertEquals("r", Logic.top(single)?.habit?.id)
+        assertNull(Logic.worry(single))
+    }
 }

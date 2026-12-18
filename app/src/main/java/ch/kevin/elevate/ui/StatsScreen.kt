@@ -43,8 +43,10 @@ fun StatsScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
             Text("Noch keine Gewohnheiten erfasst.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
         }
-        val scores = data.activeHabits.map { Logic.totalScore(data, it, today) }
-        val votes = scores.sumOf { it.successes }
+        val allScores = data.activeHabits.map { Logic.totalScore(data, it, today) }
+        val scores = allScores.filter { Logic.isMature(it.habit, today) }
+        val young = data.activeHabits.filter { !Logic.isMature(it, today) }
+        val votes = allScores.sumOf { it.successes }
         val tracked = data.days.count { it.value.closed }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -91,6 +93,7 @@ fun StatsScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
                 Text("Serie", Modifier.width(44.dp), fontSize = 11.sp, textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Rekord", Modifier.width(50.dp), fontSize = 11.sp, textAlign = TextAlign.End, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (scores.isEmpty()) Text("Noch keine Gewohnheit läuft ${Logic.MIN_DAYS} Tage.", fontSize = 13.sp)
             scores.forEachIndexed { i, s ->
                 if (i > 0) HorizontalDivider()
                 val h = s.habit
@@ -108,6 +111,7 @@ fun StatsScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (young.isNotEmpty()) YoungHabitsInfo(young, today)
         }
 
         if (data.activeHabits.any { it.type == HabitType.AVOID }) {

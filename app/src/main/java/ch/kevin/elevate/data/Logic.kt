@@ -36,13 +36,32 @@ data class WeekStats(
     val perHabit: List<HabitScore>,
 ) {
     val quote: Float? get() = if (chances == 0) null else successes.toFloat() / chances
-    val top: HabitScore? get() = perHabit.filter { it.quote != null }.maxByOrNull { it.quote!! }
-    val worry: HabitScore? get() = perHabit.filter { (it.quote ?: 1f) < 1f }.minByOrNull { it.quote!! }
+    val top: HabitScore? get() = Logic.top(perHabit)
+    val worry: HabitScore? get() = Logic.worry(perHabit)
 }
 
 enum class Ampel { GREEN, YELLOW, RED, NONE }
 
 object Logic {
+
+    /** Eine Gewohnheit wird erst ausgewertet, wenn sie mindestens so viele Tage läuft. */
+    const val MIN_DAYS = 7
+
+    fun ageDays(h: Habit, today: LocalDate): Long = java.time.temporal.ChronoUnit.DAYS.between(h.created, today) + 1
+
+    fun isMature(h: Habit, today: LocalDate) = ageDays(h, today) >= MIN_DAYS
+
+    fun daysUntilMature(h: Habit, today: LocalDate): Long = (MIN_DAYS - ageDays(h, today)).coerceAtLeast(0)
+
+    /** Top: beste Quote, nur wenn grösser als 0. */
+    fun top(scores: List<HabitScore>): HabitScore? =
+        scores.filter { (it.quote ?: 0f) > 0f }.maxByOrNull { it.quote!! }
+
+    /** Sorgenkind: schlechteste Quote unter 100 %, nie dieselbe Gewohnheit wie Top. */
+    fun worry(scores: List<HabitScore>): HabitScore? {
+        val t = top(scores)
+        return scores.filter { it.quote != null && it.quote!! < 1f && it.habit.id != t?.habit?.id }.minByOrNull { it.quote!! }
+    }
 
     fun monday(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
