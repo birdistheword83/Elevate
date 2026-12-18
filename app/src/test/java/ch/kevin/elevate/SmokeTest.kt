@@ -35,10 +35,16 @@ class SmokeTest {
         rule.onNodeWithText("Gewohnh.").performClick()
         rule.onNodeWithText("Glas Wasser").performClick()              // Editor
         rule.onNodeWithText("Gewohnheit bearbeiten").assertIsDisplayed()
+        rule.onNodeWithText("x-mal pro Woche").performClick()
+        rule.onNodeWithText("Ziel pro Woche").assertIsDisplayed()
         rule.onNodeWithText("?").performClick()
         rule.onNodeWithText("Verstanden").performClick()
         rule.onNodeWithText("Speichern").performClick()
+        rule.onNodeWithText("2× pro Woche", substring = true).assertExists()
         rule.onNodeWithContentDescription("Einstellungen").performClick()
         rule.onNodeWithText("Sicherung speichern").assertExists()
+        rule.onNodeWithContentDescription("Zurück").performClick()
+        rule.onNodeWithText("Heute").performClick()
+        rule.onNodeWithText("Diese Woche").assertExists()
     }
 }

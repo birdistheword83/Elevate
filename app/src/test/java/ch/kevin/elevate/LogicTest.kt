@@ -86,4 +86,42 @@ class LogicTest {
         assertEquals("r", Logic.top(single)?.habit?.id)
         assertNull(Logic.worry(single))
     }
+
+    private val book = Habit("b", "Buch", "📚", HabitType.BUILD, created = mon, weeklyTarget = 2)
+
+    @Test fun weeklyHabitCountsPerWeekNotPerDay() {
+        var d = AppData(habits = listOf(read, book))
+        d = Logic.toggleDone(d, mon.plusDays(1), "b")
+        // Laufende Woche: nur Erledigtes zählt, keine Strafe
+        val running = Logic.week(d, mon, mon.plusDays(3)).perHabit.first { it.habit.id == "b" }
+        assertEquals(1, running.chances); assertEquals(1, running.successes)
+        // Abgeschlossene Woche: Ziel 2, nur 1 erreicht
+        val ended = Logic.week(d, mon, mon.plusDays(7)).perHabit.first { it.habit.id == "b" }
+        assertEquals(2, ended.chances); assertEquals(1, ended.successes)
+        // Kein Tagesplan, kein Einfluss auf perfekte Tage, aber +1 in der Bilanz
+        assertTrue(Logic.scheduled(d, mon.plusDays(1), HabitType.BUILD).none { it.id == "b" })
+        val day = Logic.summary(Logic.setClosed(Logic.toggleDone(d, mon.plusDays(1), "r"), mon.plusDays(1), true), mon.plusDays(1), mon.plusDays(2))
+        assertTrue(day.perfect); assertEquals(2, day.balance)
+        assertFalse(Logic.neverTwice(d, mon.plusDays(3)).any { it.id == "b" })
+    }
+
+    @Test fun weeklyHabitStreakInWeeks() {
+        var d = AppData(habits = listOf(book))
+        listOf(0L, 3L, 8L, 12L).forEach { d = Logic.toggleDone(d, mon.plusDays(it), "b") } // 2 Wochen je 2×
+        d = Logic.toggleDone(d, mon.plusDays(15), "b")                                   // 3. Woche erst 1×
+        val today = mon.plusDays(16)
+        assertEquals(2, Logic.currentStreak(d, book, today))
+        assertEquals(2, Logic.bestStreak(d, book, today))
+        d = Logic.toggleDone(d, today, "b")
+        assertEquals(3, Logic.currentStreak(d, book, today))
+        val total = Logic.totalScore(d, book, today)
+        assertEquals(6, total.chances); assertEquals(6, total.successes)
+        // Mehr als das Ziel zählt nicht doppelt
+        assertEquals(2, Logic.weekScore(Logic.toggleDone(d, mon.plusDays(1), "b"), book, mon, today).successes)
+    }
+
+    @Test fun avoidHabitNeverWeekly() {
+        val d = Logic.upsertHabit(AppData(), phone.copy(weeklyTarget = 3))
+        assertEquals(0, d.habits.single().weeklyTarget)
+    }
 }

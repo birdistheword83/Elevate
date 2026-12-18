@@ -59,6 +59,8 @@ fun TodayScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
     val s = Logic.summary(data, date, today)
     val builds = Logic.scheduled(data, date, HabitType.BUILD)
     val avoids = Logic.scheduled(data, date, HabitType.AVOID)
+    val weekly = data.activeHabits.filter { it.isWeekly && it.isAvailable(date) }
+    val monday = Logic.monday(date)
     val future = date.isAfter(today)
 
     LazyColumn(
@@ -135,8 +137,15 @@ fun TodayScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
                 )
             }
         }
+        if (weekly.isNotEmpty()) {
+            val reached = weekly.count { Logic.weekReached(data, it, monday, date) }
+            item { GroupLabel("Diese Woche", BuildBlue, "$reached / ${weekly.size} Ziele erreicht") }
+            items(weekly, key = { "w-" + it.id }) { h ->
+                WeeklyRow(h, h.id in entry.done, Logic.weeklyCount(data, h, monday, date)) { vm.toggleDone(h.id) }
+            }
+        }
         if (builds.isEmpty() && avoids.isEmpty()) {
-            item { Text("Für diesen Tag ist nichts geplant.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (weekly.isEmpty()) item { Text("Für diesen Tag ist nichts geplant.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else {
             item { CloseDayCard(entry.closed, avoids.isNotEmpty(), date == today) { vm.setClosed(!entry.closed) } }
         }
@@ -241,6 +250,46 @@ private fun BuildRow(h: Habit, done: Boolean, onToggle: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 if (done) Icon(Icons.Filled.Check, "erledigt", tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeeklyRow(h: Habit, doneToday: Boolean, count: Int, onToggle: () -> Unit) {
+    val reached = count >= h.weeklyTarget
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (doneToday) BuildBlue.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(h.emoji, fontSize = 24.sp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(h.name, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "Diese Woche $count von ${h.weeklyTarget}" + if (reached) " ✓ Ziel erreicht" else "",
+                    fontSize = 12.sp,
+                    color = if (reached) BuildBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(h.weeklyTarget) { i ->
+                        Box(Modifier.size(width = 18.dp, height = 6.dp).background(
+                            if (i < count) BuildBlue else MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape,
+                        ))
+                    }
+                }
+            }
+            Box(
+                Modifier.size(32.dp)
+                    .background(if (doneToday) BuildBlue else Color.Transparent, CircleShape)
+                    .border(2.dp, BuildBlue, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (doneToday) Icon(Icons.Filled.Check, "heute erledigt", tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
     }

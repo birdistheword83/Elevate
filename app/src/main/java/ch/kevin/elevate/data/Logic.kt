@@ -15,9 +15,11 @@ data class DaySummary(
     val avoids: Int,
     val relapses: Int,
     val state: DayState,
+    /** Erledigte Wochenziel-Gewohnheiten an diesem Tag (zählen +1, aber nicht in die Tagesquote). */
+    val weeklyDone: Int = 0,
 ) {
-    val balance get() = done - relapses
-    val ratio: Float? get() = if (builds == 0) null else done.toFloat() / builds
+    val balance get() = done + weeklyDone - relapses
+    val ratio: Float? get() = if (builds == 0) (if (weeklyDone > 0) 1f else null) else done.toFloat() / builds
     val perfect get() = state == DayState.CLOSED && done == builds && relapses == 0 && (builds + avoids) > 0
 }
 
@@ -92,6 +94,7 @@ object Logic {
         val avoids = scheduled(d, date, HabitType.AVOID)
         val done = builds.count { it.id in e.done }
         val relapses = avoids.sumOf { e.relapses[it.id] ?: 0 }
+        val weeklyDone = d.activeHabits.count { it.isWeekly && it.isAvailable(date) && it.id in e.done }
         val state = when {
             date.isAfter(today) -> DayState.FUTURE
             builds.isEmpty() && avoids.isEmpty() -> DayState.NOTHING_SCHEDULED
@@ -99,7 +102,7 @@ object Logic {
             date == today -> DayState.OPEN
             else -> DayState.NOT_RECORDED
         }
-        return DaySummary(date, builds.size, done, avoids.size, relapses, state)
+        return DaySummary(date, builds.size, done, avoids.size, relapses, state, weeklyDone)
     }
 
     /** Chance/Erfolg einer Gewohnheit an einem Tag; null = zählt nicht (nicht geplant, Zukunft, Vermeiden offen). */
@@ -123,8 +126,11 @@ object Logic {
         val dates = (0L..6L).map { monday.plusDays(it) }
         val days = dates.map { summary(d, it, today) }
         val perHabit = d.activeHabits.map { h ->
-            val outs = dates.mapNotNull { outcome(d, h, it, today) }
-            HabitScore(h, outs.size, outs.count { it })
+            if (h.isWeekly) weekScore(d, h, monday, today)
+            else {
+                val outs = dates.mapNotNull { outcome(d, h, it, today) }
+                HabitScore(h, outs.size, outs.count { it })
+            }
         }
         return WeekStats(
             monday = monday,
@@ -140,6 +146,7 @@ object Logic {
 
     /** Aktuelle Serie: aufeinanderfolgende Erfolge rückwärts ab heute; heute zählt nur, wenn schon entschieden. */
     fun currentStreak(d: AppData, h: Habit, today: LocalDate): Int {
+        if (h.isWeekly) return currentWeekStreak(d, h, today)
         var date = today
         var streak = 0
         while (!date.isBefore(h.created)) {
@@ -154,6 +161,7 @@ object Logic {
     }
 
     fun bestStreak(d: AppData, h: Habit, today: LocalDate): Int {
+        if (h.isWeekly) return bestWeekStreak(d, h, today)
         var best = 0
         var cur = 0
         var date = h.created
@@ -169,6 +177,11 @@ object Logic {
     }
 
     fun totalScore(d: AppData, h: Habit, today: LocalDate): HabitScore {
+        if (h.isWeekly) {
+            var m = monday(h.created); var c = 0; var ok = 0
+            while (!m.isAfter(today)) { val w = weekScore(d, h, m, today); c += w.chances; ok += w.successes; m = m.plusWeeks(1) }
+            return HabitScore(h, c, ok)
+        }
         var chances = 0
         var ok = 0
         var date = h.created
@@ -177,6 +190,50 @@ object Logic {
             date = date.plusDays(1)
         }
         return HabitScore(h, chances, ok)
+    }
+
+    // ---------- Wochenziel-Gewohnheiten ----------
+
+    /** Wie oft die Gewohnheit in der Woche ab monday erledigt wurde (bis heute). */
+    fun weeklyCount(d: AppData, h: Habit, monday: LocalDate, today: LocalDate): Int =
+        (0L..6L).map { monday.plusDays(it) }
+            .count { !it.isAfter(today) && h.isAvailable(it) && h.id in d.day(it).done }
+
+    /**
+     * Wochenwertung: Gelegenheiten = Wochenziel, Erfolge = erledigt (höchstens Ziel).
+     * Laufende Woche (oder angebrochene erste Woche) bestraft nicht: dort zählt nur, was schon erledigt ist.
+     */
+    fun weekScore(d: AppData, h: Habit, monday: LocalDate, today: LocalDate): HabitScore {
+        if (monday.isAfter(today) || monday.plusDays(6).isBefore(h.created)) return HabitScore(h, 0, 0)
+        val done = minOf(weeklyCount(d, h, monday, today), h.weeklyTarget)
+        val ended = monday.plusDays(6).isBefore(today)
+        val full = !h.created.isAfter(monday)
+        return HabitScore(h, if (ended && full) h.weeklyTarget else done, done)
+    }
+
+    fun weekReached(d: AppData, h: Habit, monday: LocalDate, today: LocalDate) =
+        weeklyCount(d, h, monday, today) >= h.weeklyTarget
+
+    /** Serie in Wochen: laufende Woche zählt nur, wenn das Ziel schon erreicht ist. */
+    fun currentWeekStreak(d: AppData, h: Habit, today: LocalDate): Int {
+        var m = monday(today)
+        var n = 0
+        if (weekReached(d, h, m, today)) n++
+        m = m.minusWeeks(1)
+        val first = monday(h.created)
+        while (!m.isBefore(first) && weekReached(d, h, m, today)) { n++; m = m.minusWeeks(1) }
+        return n
+    }
+
+    fun bestWeekStreak(d: AppData, h: Habit, today: LocalDate): Int {
+        var m = monday(h.created); var best = 0; var cur = 0
+        val now = monday(today)
+        while (!m.isAfter(now)) {
+            if (weekReached(d, h, m, today)) { cur++; if (cur > best) best = cur }
+            else if (m != now) cur = 0
+            m = m.plusWeeks(1)
+        }
+        return best
     }
 
     /** «Nie zweimal»: Gewohnheiten, die gestern nicht geklappt haben. */
@@ -234,7 +291,8 @@ object Logic {
 
     fun setClosed(d: AppData, date: LocalDate, closed: Boolean) = d.editDay(date) { it.copy(closed = closed) }
 
-    fun upsertHabit(d: AppData, h: Habit): AppData {
+    fun upsertHabit(d: AppData, hIn: Habit): AppData {
+        val h = if (hIn.type == HabitType.AVOID) hIn.copy(weeklyTarget = 0) else hIn
         val exists = d.habits.any { it.id == h.id }
         val habit = if (exists) h else h.copy(order = (d.habits.maxOfOrNull { it.order } ?: 0) + 1)
         return d.copy(habits = if (exists) d.habits.map { if (it.id == h.id) habit else it } else d.habits + habit)

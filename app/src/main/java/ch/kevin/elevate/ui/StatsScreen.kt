@@ -103,8 +103,8 @@ fun StatsScreen(vm: MainViewModel, data: AppData, modifier: Modifier) {
                         QuoteBar(s.quote ?: 0f, if (h.type == HabitType.BUILD) BuildBlue else AvoidOrange)
                     }
                     Text(pct(s.quote), Modifier.width(52.dp), fontSize = 13.sp, textAlign = TextAlign.End)
-                    Text("🔥" + Logic.currentStreak(data, h, today), Modifier.width(44.dp), fontSize = 13.sp, textAlign = TextAlign.End)
-                    Text(Logic.bestStreak(data, h, today).toString(), Modifier.width(50.dp), fontSize = 13.sp, textAlign = TextAlign.End)
+                    Text("🔥" + Logic.currentStreak(data, h, today) + if (h.isWeekly) "W" else "", Modifier.width(44.dp), fontSize = 13.sp, textAlign = TextAlign.End)
+                    Text(Logic.bestStreak(data, h, today).toString() + if (h.isWeekly) "W" else "", Modifier.width(50.dp), fontSize = 13.sp, textAlign = TextAlign.End)
                 }
                 if (h.identity.isNotBlank()) Text(
                     "«${h.identity}» – ${s.successes} Stimmen dafür",

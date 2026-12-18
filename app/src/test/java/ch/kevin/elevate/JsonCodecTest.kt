@@ -9,7 +9,7 @@ class JsonCodecTest {
     @Test fun roundTrip() {
         val day = LocalDate.of(2026, 12, 17)
         var d = AppData(
-            habits = Logic.starterHabits(day),
+            habits = Logic.starterHabits(day).map { if (it.id == "s2") it.copy(weeklyTarget = 3) else it },
             reviews = mapOf(Logic.monday(day) to WeekReview("Kaffee-Kopplung", "Mi vergessen", "Buch aufs Kissen")),
             settings = Settings(eveningMinutes = 20 * 60 + 30, theme = ThemeMode.DARK),
         )

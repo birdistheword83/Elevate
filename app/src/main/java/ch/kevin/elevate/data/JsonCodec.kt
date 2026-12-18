@@ -21,6 +21,7 @@ object JsonCodec {
                     put("identity", h.identity); put("cue", h.cue); put("attractive", h.attractive)
                     put("twoMinute", h.twoMinute); put("reward", h.reward)
                     put("created", h.created.toString()); put("archived", h.archived); put("order", h.order)
+                    put("weeklyTarget", h.weeklyTarget)
                 })
             }
         })
@@ -67,6 +68,7 @@ object JsonCodec {
                     created = LocalDate.parse(o.getString("created")),
                     archived = o.optBoolean("archived", false),
                     order = o.optInt("order", i),
+                    weeklyTarget = o.optInt("weeklyTarget", 0),
                 )
             }
         } ?: emptyList()

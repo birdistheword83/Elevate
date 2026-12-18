@@ -129,7 +129,7 @@ private fun HabitListRow(h: Habit, onClick: () -> Unit, onUp: (() -> Unit)?, onD
             Column(Modifier.weight(1f)) {
                 Text(h.name, fontWeight = FontWeight.Medium)
                 Text(
-                    daysLabel(h.days) + if (h.identity.isNotBlank()) " · ${h.identity}" else "",
+                    (if (h.isWeekly) "${h.weeklyTarget}× pro Woche" else daysLabel(h.days)) + if (h.identity.isNotBlank()) " · ${h.identity}" else "",
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                 )
             }
@@ -186,28 +186,56 @@ fun HabitEditor(vm: MainViewModel, original: Habit) {
             OutlinedTextField(h.name, { h = h.copy(name = it) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.weight(1f))
         }
 
-        Text("Wochentage", fontWeight = FontWeight.SemiBold)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            DayOfWeek.entries.forEach { d ->
-                val on = d.value in h.days
-                Box(
-                    Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (on) AmpelGreen else MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .clickable {
-                            val nd = if (on) h.days - d.value else h.days + d.value
-                            if (nd.isNotEmpty()) h = h.copy(days = nd)
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        dayShort(d).take(2), maxLines = 1, softWrap = false, fontSize = 14.sp,
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+        if (h.type == HabitType.BUILD) {
+            Text("Häufigkeit", fontWeight = FontWeight.SemiBold)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = !h.isWeekly, onClick = { h = h.copy(weeklyTarget = 0) },
+                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                ) { Text("Feste Tage") }
+                SegmentedButton(
+                    selected = h.isWeekly, onClick = { if (!h.isWeekly) h = h.copy(weeklyTarget = 2) },
+                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                ) { Text("x-mal pro Woche") }
             }
         }
-        Text("Grün = aktiv. Mindestens ein Tag bleibt aktiv.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (h.isWeekly) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Ziel pro Woche", modifier = Modifier.weight(1f))
+                IconButton(onClick = { h = h.copy(weeklyTarget = (h.weeklyTarget - 1).coerceAtLeast(1)) }, enabled = h.weeklyTarget > 1) {
+                    Text("−", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                }
+                Text("${h.weeklyTarget}×", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                IconButton(onClick = { h = h.copy(weeklyTarget = (h.weeklyTarget + 1).coerceAtMost(6)) }, enabled = h.weeklyTarget < 6) {
+                    Text("+", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Text("An beliebigen Tagen abhaken. Gezählt wird pro Woche (Mo–So); ist das Ziel erreicht, ist die Woche ein Erfolg.",
+                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Text("Wochentage", fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                DayOfWeek.entries.forEach { d ->
+                    val on = d.value in h.days
+                    Box(
+                        Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(10.dp))
+                            .background(if (on) AmpelGreen else MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .clickable {
+                                val nd = if (on) h.days - d.value else h.days + d.value
+                                if (nd.isNotEmpty()) h = h.copy(days = nd)
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            dayShort(d).take(2), maxLines = 1, softWrap = false, fontSize = 14.sp,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Text("Grün = aktiv. Mindestens ein Tag bleibt aktiv.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Bauplan (die 4 Gesetze)", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))

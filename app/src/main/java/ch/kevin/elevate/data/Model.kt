@@ -19,9 +19,17 @@ data class Habit(
     val created: LocalDate,
     val archived: Boolean = false,
     val order: Int = 0,
+    /** 0 = feste Wochentage; 1..6 = so oft pro Woche, an beliebigen Tagen (nur Aufbauen). */
+    val weeklyTarget: Int = 0,
 ) {
+    val isWeekly: Boolean get() = type == HabitType.BUILD && weeklyTarget > 0
+
+    /** Fester Tagesplan. Wochenziel-Gewohnheiten sind nie «fällig», sie zählen pro Woche. */
     fun isScheduled(date: LocalDate): Boolean =
-        !date.isBefore(created) && date.dayOfWeek.value in days
+        !isWeekly && !date.isBefore(created) && date.dayOfWeek.value in days
+
+    /** An diesem Tag abhakbar (fester Tag oder Wochenziel). */
+    fun isAvailable(date: LocalDate): Boolean = isScheduled(date) || (isWeekly && !date.isBefore(created))
 }
 
 /** Ein Tag: erledigte Aufbauen-Gewohnheiten, Rückfälle pro Vermeiden-Gewohnheit, Tagesabschluss. */
